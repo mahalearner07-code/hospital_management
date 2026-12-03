@@ -127,7 +127,7 @@ export default function Reports() {
           title: "Appointment statistics",
           subtitle: `${formatDate(from)} to ${formatDate(to)} · Total ${appointments.total}`,
           columns: ["Date", "Appointments"],
-          rows: appointments.daily.map((row) => [formatDate(row.date), row.total, row.completed, row.cancelled]),
+          rows: appointments.daily.map((row) => [formatDate(row.date), row.total]),
           filename: `appointments-${from}-${to}.pdf`,
         });
       } else if (tab === "doctors" && doctors) {

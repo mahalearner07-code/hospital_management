@@ -175,7 +175,13 @@ export default function Appointments() {
   const active = items.filter((appointment) => appointment.status !== "cancelled").length;
 
   const periodLabel = useMemo(() => {
-    if (view === "day") return formatLongDate(anchor);
+    if (view === "day")
+      return new Date(`${anchor}T00:00:00`).toLocaleDateString("en-IN", {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+      });
     if (view === "week") return `${formatDayShort(range.from)} – ${formatDayShort(range.to)}`;
     return parse(anchor).toLocaleDateString("en-IN", { month: "long", year: "numeric" });
   }, [view, anchor, range]);

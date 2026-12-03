@@ -106,6 +106,7 @@ export interface QueueEntry {
   patient_code?: string | null;
   patient_mobile?: string | null;
   doctor_name?: string | null;
+  waiting_minutes?: number | null;
 }
 
 export interface QueueStats {
@@ -236,6 +237,62 @@ export interface GlobalSearchAppointment {
   appointment_date: string;
   slot_time: string;
   status: string;
+  doctor_name?: string | null;
+}
+
+export interface GlobalSearchBill {
+  id: number;
+  bill_number: string;
+  patient_name?: string | null;
+  total_amount: number;
+  payment_status: string;
+}
+
+export interface PatientReport {
+  from: string;
+  to: string;
+  total: number;
+  daily: { date: string; count: number }[];
+}
+
+export interface AppointmentReport {
+  from: string;
+  to: string;
+  total: number;
+  daily: { date: string; total: number; completed: number; cancelled: number; scheduled: number }[];
+  by_status: { status: string; count: number }[];
+  by_department: { department: string; count: number }[];
+}
+
+export interface DoctorReport {
+  from: string;
+  to: string;
+  items: {
+    doctor_id: number;
+    doctor_name: string;
+    department: string;
+    specialization: string;
+    is_active: boolean;
+    appointments: number;
+    completed: number;
+    revenue: number;
+  }[];
+}
+
+export interface RevenueReport {
+  from: string;
+  to: string;
+  group: "day" | "month";
+  series: { period: string; billed: number; collected: number }[];
+  totals: { billed: number; collected: number; pending: number };
+  by_method: Record<string, number>;
+}
+
+export interface PaymentReport {
+  from: string;
+  to: string;
+  by_method: { method: string; count: number; amount: number }[];
+  by_status: { status: string; count: number; amount: number }[];
 }
 
 export interface GlobalSearchResult {
@@ -256,4 +313,5 @@ export interface GlobalSearchResult {
     is_active: boolean;
   }[];
   appointments: GlobalSearchAppointment[];
+  bills: GlobalSearchBill[];
 }

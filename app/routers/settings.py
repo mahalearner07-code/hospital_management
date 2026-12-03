@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session
 
 from ..database import get_db
 from ..deps import get_current_user, require_admin
-from ..models import Appointment, AuditLog, Doctor, Patient, User
+from ..models import Appointment, AuditLog, Bill, Doctor, Patient, User
 from ..schemas import AuditLogOut, SettingsOut, SettingsUpdate, UserOut
 from ..security import hash_password
 from ..utils import get_settings_row, write_audit
@@ -75,10 +75,25 @@ def global_search(
         .limit(4)
     ).all()
     appointments = db.execute(
-        select(Appointment, Patient)
+        select(Appointment, Patient, Doctor)
         .join(Patient, Patient.id == Appointment.patient_id)
+        .join(Doctor, Doctor.id == Appointment.doctor_id, isouter=True)
         .where(or_(Patient.full_name.ilike(term), Patient.patient_code.ilike(term)))
         .order_by(Appointment.appointment_date.desc())
+        .limit(4)
+    ).all()
+    bills = db.execute(
+        select(Bill, Patient)
+        .join(Patient, Patient.id == Bill.patient_id, isouter=True)
+        .where(
+            or_(
+                Bill.bill_number.ilike(term),
+                Patient.full_name.ilike(term),
+                Patient.mobile.ilike(term),
+                Patient.patient_code.ilike(term),
+            )
+        )
+        .order_by(Bill.id.desc())
         .limit(4)
     ).all()
     return {
@@ -112,8 +127,19 @@ def global_search(
                 "appointment_date": a.appointment_date.isoformat(),
                 "slot_time": a.slot_time,
                 "status": a.status,
+                "doctor_name": d.full_name if d else None,
             }
-            for a, p in appointments
+            for a, p, d in appointments
+        ],
+        "bills": [
+            {
+                "id": b.id,
+                "bill_number": b.bill_number,
+                "patient_name": p.full_name if p else None,
+                "total_amount": as_float(b.total_amount),
+                "payment_status": b.payment_status,
+            }
+            for b, p in bills
         ],
     }
 
