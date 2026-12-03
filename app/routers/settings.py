@@ -9,7 +9,7 @@ from ..deps import get_current_user, require_admin
 from ..models import Appointment, AuditLog, Bill, Doctor, Patient, User
 from ..schemas import AuditLogOut, SettingsOut, SettingsUpdate, UserOut
 from ..security import hash_password
-from ..utils import get_settings_row, write_audit
+from ..utils import as_float, get_settings_row, write_audit
 from pydantic import BaseModel, EmailStr, Field
 
 router = APIRouter(prefix="/api", tags=["settings"])
