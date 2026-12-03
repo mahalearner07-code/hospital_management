@@ -12,14 +12,14 @@ COPY frontend/src ./src
 RUN npm run build
 
 # ---------- Stage 2: install Python dependencies ----------
-FROM python:3-alpine AS backend
+FROM python:3.13-alpine AS backend
 ENV PIP_DISABLE_PIP_VERSION_CHECK=1
 WORKDIR /app
 COPY requirements.txt ./
 RUN pip install --no-cache-dir --prefix=/install -r requirements.txt
 
 # ---------- Stage 3: runtime (FastAPI serves the API + built SPA) ----------
-FROM python:3-alpine
+FROM python:3.13-alpine
 # The date keys the build cache so this layer installs today's OS fixes; AppJet keeps it current on deploy.
 RUN echo "os-refresh 2026-12-03" && apk upgrade --no-cache && apk add --no-cache tzdata
 ENV PYTHONUNBUFFERED=1 \
