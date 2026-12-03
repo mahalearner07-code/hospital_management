@@ -18,7 +18,15 @@ from ..schemas import (
     PaymentOut,
     ServiceItem,
 )
-from ..utils import as_float, next_bill_number, parse_service_items, serialize_service_items, today_local, write_audit
+from ..utils import (
+    as_float,
+    day_bounds_utc,
+    next_bill_number,
+    parse_service_items,
+    serialize_service_items,
+    today_local,
+    write_audit,
+)
 
 router = APIRouter(prefix="/api/bills", tags=["bills"])
 
@@ -84,13 +92,12 @@ def list_bills(
         .join(Doctor, Doctor.id == Bill.doctor_id, isouter=True)
     )
     if on_date:
-        start = datetime.combine(on_date, time.min, tzinfo=timezone.utc)
-        end = datetime.combine(on_date, time.max, tzinfo=timezone.utc)
+        start, end = day_bounds_utc(on_date)
         stmt = stmt.where(Bill.created_at >= start, Bill.created_at <= end)
     if from_date:
-        stmt = stmt.where(Bill.created_at >= datetime.combine(from_date, time.min, tzinfo=timezone.utc))
+        stmt = stmt.where(Bill.created_at >= day_bounds_utc(from_date)[0])
     if to_date:
-        stmt = stmt.where(Bill.created_at <= datetime.combine(to_date, time.max, tzinfo=timezone.utc))
+        stmt = stmt.where(Bill.created_at <= day_bounds_utc(to_date)[1])
     if payment_status:
         stmt = stmt.where(Bill.payment_status == payment_status)
     if search:
@@ -122,8 +129,7 @@ def daily_summary(
     user: User = Depends(get_current_user),
 ):
     day = on_date or today_local()
-    start = datetime.combine(day, time.min, tzinfo=timezone.utc)
-    end = datetime.combine(day, time.max, tzinfo=timezone.utc)
+    start, end = day_bounds_utc(day)
     bills = db.scalars(select(Bill).where(Bill.created_at >= start, Bill.created_at <= end)).all()
     payments = db.scalars(select(Payment).where(Payment.paid_at >= start, Payment.paid_at <= end)).all()
     by_method: dict[str, float] = {"cash": 0.0, "upi": 0.0, "card": 0.0}

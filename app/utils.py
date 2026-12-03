@@ -1,7 +1,8 @@
 """Shared helpers: code generators, serializers and audit logging."""
 
 import json
-from datetime import date, datetime, timezone
+import os
+from datetime import date, datetime, time, timedelta, timezone
 
 from fastapi import Request
 from sqlalchemy import func, select
@@ -11,8 +12,23 @@ from .config import COOKIE_NAME
 from .models import AuditLog, Bill, ClinicSettings, Patient, QueueEntry, User
 
 
+# The clinic operates on IST by default; timestamps are stored in UTC.
+CLINIC_TZ = timezone(timedelta(minutes=int(os.environ.get("CLINIC_UTC_OFFSET_MINUTES") or "330")))
+
+
+def now_clinic() -> datetime:
+    return datetime.now(CLINIC_TZ)
+
+
 def today_local() -> date:
-    return datetime.now().date()
+    return now_clinic().date()
+
+
+def day_bounds_utc(day: date) -> tuple[datetime, datetime]:
+    """Return naive UTC datetimes covering the clinic-local calendar day."""
+    start = datetime.combine(day, time.min, tzinfo=CLINIC_TZ).astimezone(timezone.utc).replace(tzinfo=None)
+    end = datetime.combine(day, time.max, tzinfo=CLINIC_TZ).astimezone(timezone.utc).replace(tzinfo=None)
+    return start, end
 
 
 def as_float(value) -> float:
