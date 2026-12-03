@@ -134,7 +134,12 @@ export function PatientForm({
           />
         </Field>
         <Field label="Gender *">
-          <select className={selectClass} value={form.gender} onChange={(e) => set("gender", e.target.value)}>
+          <select
+            aria-label="Gender"
+            className={selectClass}
+            value={form.gender}
+            onChange={(e) => set("gender", e.target.value)}
+          >
             <option value="">Select gender</option>
             {GENDERS.map((gender) => (
               <option key={gender} value={gender}>
