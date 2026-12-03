@@ -137,7 +137,7 @@ export default function Dashboard() {
                   <XAxis dataKey="label" tick={{ fontSize: 11, fill: "#64748B" }} axisLine={false} tickLine={false} />
                   <YAxis tick={{ fontSize: 11, fill: "#64748B" }} axisLine={false} tickLine={false} width={56} tickFormatter={(value) => `₹${value}`} />
                   <Tooltip
-                    formatter={(value: number) => [inr(value), "Collected"]}
+                    formatter={(value) => [inr(Number(value)), "Collected"] as [string, string]}
                     contentStyle={{ borderRadius: 12, border: "1px solid #E2E8F0", fontSize: 12 }}
                   />
                   <Area type="monotone" dataKey="revenue" stroke="#1768C4" strokeWidth={2.5} fill="url(#revenueFill)" />
@@ -164,7 +164,7 @@ export default function Dashboard() {
                     ))}
                   </Pie>
                   <Tooltip
-                    formatter={(value: number, name: string) => [value, humanize(name)]}
+                    formatter={(value, name) => [Number(value), humanize(String(name))] as [number, string]}
                     contentStyle={{ borderRadius: 12, border: "1px solid #E2E8F0", fontSize: 12 }}
                   />
                 </PieChart>

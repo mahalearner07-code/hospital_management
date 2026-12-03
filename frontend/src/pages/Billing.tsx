@@ -306,10 +306,7 @@ function NewBillModal({
     if (!open || !presetPatientId || patient) return;
     api
       .get<Patient>(`/api/patients/${presetPatientId}`)
-      .then((found) => {
-        setPatient(found);
-        if (found.consultation_fee) setConsultation(String(found.consultation_fee));
-      })
+      .then((found) => setPatient(found))
       .catch(() => undefined);
   }, [open, presetPatientId, patient]);
 

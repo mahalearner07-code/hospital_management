@@ -127,7 +127,7 @@ export default function Reports() {
           title: "Appointment statistics",
           subtitle: `${formatDate(from)} to ${formatDate(to)} · Total ${appointments.total}`,
           columns: ["Date", "Appointments"],
-          rows: appointments.daily.map((row) => [formatDate(row.date), row.count]),
+          rows: appointments.daily.map((row) => [formatDate(row.date), row.total, row.completed, row.cancelled]),
           filename: `appointments-${from}-${to}.pdf`,
         });
       } else if (tab === "doctors" && doctors) {
@@ -347,7 +347,7 @@ export default function Reports() {
               <div className="grid gap-3 sm:grid-cols-3">
                 <StatCard label="Billed" value={inr(revenue.totals.billed)} icon={<IndianRupee className="h-5 w-5" />} tone="primary" />
                 <StatCard label="Collected" value={inr(revenue.totals.collected)} icon={<TrendingUp className="h-5 w-5" />} tone="emerald" />
-                <StatCard label="Outstanding" value={inr(revenue.totals.outstanding ?? 0)} icon={<AlertCircle className="h-5 w-5" />} tone="amber" />
+                <StatCard label="Outstanding" value={inr(revenue.totals.pending ?? 0)} icon={<AlertCircle className="h-5 w-5" />} tone="amber" />
               </div>
               <ChartCard title="Billed vs collected">
                 {revenue.series.length === 0 ? (
