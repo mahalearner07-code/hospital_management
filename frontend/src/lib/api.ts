@@ -51,6 +51,9 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   }
 
   if (!response.ok) {
+    if (response.status === 401) {
+      window.dispatchEvent(new Event("medidesk:unauthorized"));
+    }
     let payload: unknown = null;
     try {
       payload = await response.json();
