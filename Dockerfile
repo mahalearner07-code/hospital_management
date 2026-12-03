@@ -6,7 +6,9 @@ RUN apk upgrade --no-cache
 WORKDIR /app/frontend
 COPY frontend/package.json frontend/package-lock.json ./
 RUN npm ci
-COPY frontend/ ./
+# Copy only the sources the build needs, so host node_modules / dist never leak in.
+COPY frontend/index.html frontend/tsconfig.json frontend/vite.config.ts ./
+COPY frontend/src ./src
 RUN npm run build
 
 # ---------- Stage 2: install Python dependencies ----------
