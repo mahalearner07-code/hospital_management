@@ -1,71 +1,192 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --color-primary-50: #eff6ff;
+  --color-primary-100: #dbeafe;
+  --color-primary-200: #bfdbfe;
+  --color-primary-300: #93c5fd;
+  --color-primary-400: #5b9be0;
+  --color-primary-500: #1768c4;
+  --color-primary-600: #145dae;
+  --color-primary-700: #114e93;
+  --color-primary-800: #0e3f76;
+  --color-primary-900: #102c50;
+
+  --color-navy: #102c50;
+  --color-navy-soft: #e8f0fa;
+  --color-ink: #0f172a;
+  --color-muted: #64748b;
+  --color-canvas: #f5f8fc;
+
+  --shadow-card: 0 1px 2px rgba(16, 44, 80, 0.06), 0 8px 24px -12px rgba(16, 44, 80, 0.18);
+  --shadow-lift: 0 12px 32px -12px rgba(16, 44, 80, 0.28);
+
+  --radius-xl: 0.9rem;
+  --radius-2xl: 1.25rem;
+
+  --animate-fade-in: fade-in 180ms ease-out;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
 
 @layer base {
   html {
     -webkit-text-size-adjust: 100%;
   }
   body {
-    @apply bg-canvas text-ink font-sans antialiased;
-  }
-  * {
-    @apply border-slate-200;
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
   }
   :focus-visible {
-    @apply outline-none ring-2 ring-primary-500/60 ring-offset-2 ring-offset-white;
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(23, 104, 196, 0.35);
   }
 }
 
 @layer components {
   .card {
-    @apply rounded-2xl border border-slate-200/80 bg-white shadow-card;
+    border-radius: var(--radius-2xl);
+    border: 1px solid rgb(226 232 240 / 0.9);
+    background-color: #fff;
+    box-shadow: var(--shadow-card);
   }
   .card-soft {
-    @apply rounded-2xl border border-primary-100 bg-primary-50/60;
+    border-radius: var(--radius-2xl);
+    border: 1px solid var(--color-primary-100);
+    background-color: rgb(239 246 255 / 0.65);
   }
   .label {
-    @apply mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-500;
+    display: block;
+    margin-bottom: 0.375rem;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: #64748b;
   }
   .input {
-    @apply w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-ink placeholder-slate-400 transition
-      focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 disabled:bg-slate-100;
+    width: 100%;
+    border-radius: 0.75rem;
+    border: 1px solid #cbd5e1;
+    background-color: #fff;
+    padding: 0.625rem 0.875rem;
+    font-size: 0.875rem;
+    color: var(--color-ink);
+    transition: border-color 150ms ease, box-shadow 150ms ease;
+  }
+  .input::placeholder {
+    color: #94a3b8;
+  }
+  .input:focus {
+    border-color: var(--color-primary-500);
+    box-shadow: 0 0 0 3px rgba(23, 104, 196, 0.16);
+    outline: none;
+  }
+  .input:disabled {
+    background-color: #f1f5f9;
+    color: #64748b;
   }
   .btn {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition
-      disabled:cursor-not-allowed disabled:opacity-60;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: 0.75rem;
+    padding: 0.625rem 1rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    transition: background-color 150ms ease, color 150ms ease, transform 120ms ease, box-shadow 150ms ease;
+    cursor: pointer;
+  }
+  .btn:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
   }
   .btn-primary {
-    @apply btn bg-primary-500 text-white shadow-sm hover:bg-primary-600 active:scale-[0.99];
+    background-color: var(--color-primary-500);
+    color: #fff;
+    box-shadow: 0 1px 2px rgba(16, 44, 80, 0.12);
+  }
+  .btn-primary:hover:not(:disabled) {
+    background-color: var(--color-primary-600);
+  }
+  .btn-primary:active:not(:disabled) {
+    transform: scale(0.99);
   }
   .btn-ghost {
-    @apply btn border border-slate-200 bg-white text-slate-700 hover:border-primary-200 hover:bg-primary-50 hover:text-primary-700;
+    border: 1px solid #e2e8f0;
+    background-color: #fff;
+    color: #334155;
+  }
+  .btn-ghost:hover:not(:disabled) {
+    border-color: var(--color-primary-200);
+    background-color: var(--color-primary-50);
+    color: var(--color-primary-700);
   }
   .btn-danger {
-    @apply btn bg-rose-600 text-white hover:bg-rose-700;
+    background-color: #e11d48;
+    color: #fff;
+  }
+  .btn-danger:hover:not(:disabled) {
+    background-color: #be123c;
   }
   .btn-sm {
-    @apply rounded-lg px-3 py-1.5 text-xs;
+    border-radius: 0.5rem;
+    padding: 0.375rem 0.75rem;
+    font-size: 0.75rem;
   }
   .table-head {
-    @apply bg-slate-50/80 text-left text-[11px] font-bold uppercase tracking-wider text-slate-500;
+    background-color: rgb(248 250 252 / 0.9);
+    text-align: left;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #64748b;
   }
   .table-cell {
-    @apply px-4 py-3 text-sm text-slate-700;
-  }
-  .nav-link {
-    @apply flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-slate-300 transition
-      hover:bg-white/10 hover:text-white;
-  }
-  .nav-link-active {
-    @apply bg-white/15 text-white shadow-inner;
+    padding: 0.75rem 1rem;
+    font-size: 0.875rem;
+    color: #334155;
   }
   .chip {
-    @apply inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    border-radius: 9999px;
+    padding: 0.25rem 0.625rem;
+    font-size: 0.68rem;
+    font-weight: 700;
   }
 }
 
-/* Printing: only the receipt / slip is printed */
+/* Thin scrollbars for panels */
+.thin-scroll::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+.thin-scroll::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 9999px;
+}
+.thin-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* Printing: only the receipt / slip area is printed */
 @media print {
   body {
     background: #fff !important;
@@ -90,17 +211,4 @@
 
 @page {
   margin: 12mm;
-}
-
-/* Thin scrollbars for panels */
-.thin-scroll::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
-}
-.thin-scroll::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
-  border-radius: 9999px;
-}
-.thin-scroll::-webkit-scrollbar-track {
-  background: transparent;
 }
