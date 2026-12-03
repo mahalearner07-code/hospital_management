@@ -5,11 +5,8 @@ export interface User {
   username: string;
   full_name: string;
   role: Role;
-  email?: string | null;
-  phone?: string | null;
   is_active: boolean;
   last_login_at?: string | null;
-  created_at?: string;
 }
 
 export interface Patient {
@@ -24,10 +21,10 @@ export interface Patient {
   address?: string | null;
   emergency_contact?: string | null;
   blood_group?: string | null;
+  allergies?: string | null;
   notes?: string | null;
   is_active: boolean;
   created_at: string;
-  updated_at?: string;
   last_visit?: string | null;
   visit_count?: number;
 }
@@ -52,11 +49,9 @@ export interface Doctor {
   start_time: string;
   end_time: string;
   slot_minutes: number;
-  room_no?: string | null;
+  room_number?: string | null;
   is_active: boolean;
   created_at?: string;
-  appointments_today?: number;
-  patients_total?: number;
 }
 
 export interface SlotInfo {
@@ -89,6 +84,7 @@ export interface Appointment {
   patient_code?: string | null;
   patient_mobile?: string | null;
   doctor_name?: string | null;
+  consultation_fee?: number;
   queue_token?: number | null;
   queue_status?: string | null;
 }
@@ -101,20 +97,19 @@ export interface QueueEntry {
   doctor_id?: number | null;
   appointment_id?: number | null;
   status: "waiting" | "called" | "consulting" | "completed" | "cancelled";
-  priority: "normal" | "urgent" | "emergency";
-  reason?: string | null;
+  priority: "normal" | "emergency";
+  notes?: string | null;
   called_at?: string | null;
-  started_at?: string | null;
   completed_at?: string | null;
   created_at: string;
   patient_name?: string | null;
   patient_code?: string | null;
   patient_mobile?: string | null;
   doctor_name?: string | null;
-  waiting_minutes?: number;
 }
 
 export interface QueueStats {
+  date: string;
   waiting: number;
   called: number;
   consulting: number;
@@ -122,7 +117,6 @@ export interface QueueStats {
   cancelled: number;
   total: number;
   now_serving_token: number | null;
-  next_token: number;
 }
 
 export interface ServiceItem {
@@ -134,10 +128,9 @@ export interface Payment {
   id: number;
   bill_id: number;
   amount: number;
-  method: "Cash" | "UPI" | "Card";
+  method: string;
   reference?: string | null;
   paid_at: string;
-  received_by?: string | null;
 }
 
 export interface Bill {
@@ -146,10 +139,8 @@ export interface Bill {
   patient_id: number;
   appointment_id?: number | null;
   doctor_id?: number | null;
-  consultation_fee: number;
-  service_items: ServiceItem[];
-  service_total: number;
-  subtotal: number;
+  consultation_charge: number;
+  service_charge: number;
   discount: number;
   total_amount: number;
   paid_amount: number;
@@ -157,11 +148,12 @@ export interface Bill {
   payment_status: "pending" | "partial" | "paid";
   notes?: string | null;
   created_at: string;
+  service_items: ServiceItem[];
+  payments: Payment[];
   patient_name?: string | null;
   patient_code?: string | null;
   patient_mobile?: string | null;
   doctor_name?: string | null;
-  payments: Payment[];
 }
 
 export interface BillList {
@@ -172,14 +164,14 @@ export interface BillList {
 }
 
 export interface BillSummary {
+  date: string;
   bills_count: number;
   billed_amount: number;
   collected_amount: number;
   pending_amount: number;
+  by_method: Record<string, number>;
   paid_bills: number;
   pending_bills: number;
-  by_method: Record<string, number>;
-  date: string;
 }
 
 export interface DashboardData {
@@ -218,29 +210,36 @@ export interface ClinicSettings {
   address?: string | null;
   phone?: string | null;
   email?: string | null;
-  website?: string | null;
-  logo_url?: string | null;
-  registration_no?: string | null;
   gstin?: string | null;
-  currency: string;
+  logo_text?: string | null;
+  currency_symbol: string;
   consultation_fee_default: number;
-  token_prefix: string;
-  working_hours?: string | null;
+  slot_minutes: number;
+  updated_at?: string | null;
 }
 
 export interface AuditEntry {
   id: number;
-  user_id?: number | null;
   username?: string | null;
   action: string;
   entity: string;
-  entity_id?: number | null;
-  description?: string | null;
+  entity_id?: string | null;
+  details?: string | null;
   ip_address?: string | null;
   created_at: string;
 }
 
+export interface GlobalSearchAppointment {
+  id: number;
+  patient_name: string;
+  patient_code: string;
+  appointment_date: string;
+  slot_time: string;
+  status: string;
+}
+
 export interface GlobalSearchResult {
+  query: string;
   patients: {
     id: number;
     patient_code: string;
@@ -249,7 +248,12 @@ export interface GlobalSearchResult {
     age: number;
     gender: string;
   }[];
-  appointments: Appointment[];
-  bills: Bill[];
-  doctors: { id: number; full_name: string; specialization: string; department: string }[];
+  doctors: {
+    id: number;
+    full_name: string;
+    department: string;
+    specialization: string;
+    is_active: boolean;
+  }[];
+  appointments: GlobalSearchAppointment[];
 }
